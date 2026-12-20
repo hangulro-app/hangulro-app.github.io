@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한글로 — 외국어 발음을 한글로</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --card: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc;
+    --accent: #2f6fde; --stress: #d4462f; --guess: #a0a0a6; --live: #e8f0fd; --side: #efede7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161618; --card: #202024; --ink: #f2f2f4; --muted: #9a9aa2; --line: #33333a;
+      --accent: #6f9cf0; --stress: #ff7a5c; --guess: #77777f; --live: #1f2a3d; --side: #1b1b1e; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+
+  /* ── 세로로 나눈 화면: 왼쪽 언어 선택 / 오른쪽 작업 ── */
+  /* ── 맨 위 배너: 가로 전체, 배경은 한글 자모·글자 무늬 ── */
+  .banner { position: relative; overflow: hidden; padding: 10px 24px; color: #3b2f00; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='58'%3E%3Cg font-family='Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif' font-weight='700'%3E%3Ctext x='231' y='49' font-size='28' fill='%237950f2' fill-opacity='0.28' transform='rotate(0 231 49)'%3E%E3%85%8C%3C/text%3E%3Ctext x='243' y='54' font-size='34' fill='%231c7ed6' fill-opacity='0.22' transform='rotate(-8 243 54)'%3E%EB%8B%A4%3C/text%3E%3Ctext x='72' y='19' font-size='34' fill='%23f03e3e' fill-opacity='0.22' transform='rotate(15 72 19)'%3E%EA%B8%80%3C/text%3E%3Ctext x='334' y='61' font-size='34' fill='%237950f2' fill-opacity='0.28' transform='rotate(15 334 61)'%3E%E3%84%B1%3C/text%3E%3Ctext x='32' y='17' font-size='14' fill='%23f03e3e' fill-opacity='0.28' transform='rotate(-8 32 17)'%3E%E3%84%B4%3C/text%3E%3Ctext x='167' y='42' font-size='34' fill='%23f03e3e' fill-opacity='0.28' transform='rotate(-8 167 42)'%3E%E3%85%97%3C/text%3E%3Ctext x='2' y='56' font-size='14' fill='%237950f2' fill-opacity='0.34' transform='rotate(0 2 56)'%3E%EA%B0%80%3C/text%3E%3Ctext x='42' y='59' font-size='22' fill='%231c7ed6' fill-opacity='0.28' transform='rotate(0 42 59)'%3E%ED%9B%88%3C/text%3E%3Ctext x='15' y='18' font-size='34' fill='%231c7ed6' fill-opacity='0.4' transform='rotate(-15 15 18)'%3E%E3%85%85%3C/text%3E%3Ctext x='197' y='18' font-size='14' fill='%23fd7e14' fill-opacity='0.22' transform='rotate(15 197 18)'%3E%E3%85%8E%3C/text%3E%3Ctext x='26' y='44' font-size='28' fill='%23e64980' fill-opacity='0.4' transform='rotate(15 26 44)'%3E%EA%B0%80%3C/text%3E%3Ctext x='289' y='54' font-size='18' fill='%23e64980' fill-opacity='0.34' transform='rotate(15 289 54)'%3E%E3%85%A0%3C/text%3E%3Ctext x='159' y='35' font-size='14' fill='%23fd7e14' fill-opacity='0.22' transform='rotate(0 159 35)'%3E%E3%85%88%3C/text%3E%3Ctext x='361' y='20' font-size='14' fill='%2312b886' fill-opacity='0.4' transform='rotate(-15 361 20)'%3E%EB%A6%AC%3C/text%3E%3Ctext x='349' y='49' font-size='18' fill='%2374b816' fill-opacity='0.28' transform='rotate(0 349 49)'%3E%E3%85%88%3C/text%3E%3Ctext x='329' y='38' font-size='14' fill='%23f08c00' fill-opacity='0.4' transform='rotate(0 329 38)'%3E%E3%85%8E%3C/text%3E%3Ctext x='138' y='51' font-size='22' fill='%2374b816' fill-opacity='0.28' transform='rotate(-15 138 51)'%3E%E3%85%8C%3C/text%3E%3Ctext x='308' y='55' font-size='34' fill='%23fd7e14' fill-opacity='0.22' transform='rotate(-15 308 55)'%3E%E3%85%8A%3C/text%3E%3Ctext x='226' y='30' font-size='14' fill='%2374b816' fill-opacity='0.34' transform='rotate(8 226 30)'%3E%E3%85%97%3C/text%3E%3Ctext x='37' y='18' font-size='14' fill='%23ae3ec9' fill-opacity='0.28' transform='rotate(-8 37 18)'%3E%E3%84%B1%3C/text%3E%3Ctext x='190' y='53' font-size='28' fill='%2312b886' fill-opacity='0.4' transform='rotate(-8 190 53)'%3E%EB%A1%9C%3C/text%3E%3Ctext x='197' y='25' font-size='18' fill='%23fd7e14' fill-opacity='0.28' transform='rotate(0 197 25)'%3E%E3%85%91%3C/text%3E%3Ctext x='81' y='61' font-size='34' fill='%23e64980' fill-opacity='0.4' transform='rotate(-8 81 61)'%3E%EC%86%8C%3C/text%3E%3Ctext x='215' y='17' font-size='14' fill='%231c7ed6' fill-opacity='0.22' transform='rotate(-15 215 17)'%3E%ED%9B%88%3C/text%3E%3Ctext x='122' y='61' font-size='28' fill='%231c7ed6' fill-opacity='0.4' transform='rotate(0 122 61)'%3E%EB%A6%AC%3C/text%3E%3Ctext x='266' y='25' font-size='14' fill='%237950f2' fill-opacity='0.28' transform='rotate(-8 266 25)'%3E%EC%86%8C%3C/text%3E%3C/g%3E%3C/svg%3E"), linear-gradient(120deg, #fff9db 0%, #fff3bf 60%, #ffec99 100%);
+    background-size: 420px 58px, cover; border-bottom: 1px solid var(--line); }
+  .banner h1 { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: 2px; color: #1d4fb8; text-shadow: 0 0 6px #fff9db, 0 0 12px #fff9db; }
+  .banner .sub { margin: 0; font-size: 14px; font-weight: 600; color: #5c4a00; text-shadow: 0 0 6px #fff9db, 0 0 10px #fff9db; }
+  /* 배너 아래를 꽉 채우고, 왼쪽·오른쪽이 따로 스크롤 */
+  body { display: flex; flex-direction: column; height: 100vh; }
+  .banner { flex: none; }
+  .layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px 1fr; }
+  .layout > aside, .layout > main { overflow-y: auto; min-height: 0; }
+  aside { background: var(--side); border-right: 1px solid var(--line); padding: 20px 14px; display: flex; flex-direction: column; }
+  .aud { margin: 16px 0 0; display: flex; gap: 6px; }
+  .aud button { flex: 1; padding: 5px 4px; font-size: 13px; font-weight: 600; border-radius: 8px; }
+  .aud button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  aside h2 { font-size: 12px; color: var(--muted); font-weight: 600; margin: 0 6px 8px; }
+  .langs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .langs button { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center;
+    border: 1px solid transparent; background: transparent; padding: 10px 12px; border-radius: 10px; }
+  .langs button:hover:not(:disabled) { background: var(--card); }
+  .langs button[aria-pressed="true"] { background: var(--card); border-color: var(--line); font-weight: 700; }
+  .langs button:disabled { color: var(--muted); cursor: default; }
+  .langs .tag { font-size: 11px; color: var(--muted); font-weight: 400; }
+  .side-note { font-size: 12px; color: var(--muted); margin: 16px 6px 0; line-height: 1.5; }
+
+  main { padding: 20px 28px 40px; min-width: 0; }
+  main > h2 { font-size: 20px; margin: 0; }
+  main > p.desc { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; }
+  button, select { font: inherit; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); padding: 8px 14px; cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  button.primary.on { background: var(--stress); border-color: var(--stress); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  textarea { width: 100%; min-height: 76px; font: inherit; font-size: 17px; padding: 12px;
+    border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); resize: vertical; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 12px 0; }
+  .card.live { background: var(--live); }
+  .label { font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .trans { font-size: 18px; margin: 0 0 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .trans .src { color: var(--muted); font-size: 14px; width: 100%; }
+  .trans button { padding: 4px 10px; font-size: 14px; }
+  .line { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: flex-end; }
+  .w { display: inline-flex; flex-direction: column; align-items: center; cursor: pointer; padding: 2px; border-radius: 6px; }
+  .w:hover { background: rgba(127,127,127,.12); }
+  .w .ko { font-size: 26px; line-height: 1.25; letter-spacing: .5px; }
+  .w .en { font-size: 13px; color: var(--muted); }
+  .w .ko b { color: var(--stress); font-weight: 800; }
+  .w.guess .ko { color: var(--guess); text-decoration: underline dotted; }
+  .p { font-size: 26px; color: var(--muted); }
+  /* ── 가장 중요한 한글 발음 줄: 크게, 눈에 띄게 ── */
+  .pron-box { background: var(--card); border: 2px solid var(--accent); border-left-width: 8px;
+    border-radius: 14px; padding: 14px 18px 12px; box-shadow: 0 4px 16px rgba(47,111,222,.15); }
+  .pron-title { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 6px; letter-spacing: .5px; }
+  #live .w .ko { font-weight: 700; }
+  #live .w .ko b { font-weight: 900; }
+  .history .card { padding: 12px 16px; }
+  .history .w .ko { font-size: 20px; }
+  .history .trans { font-size: 15px; margin-bottom: 6px; }
+  .status { font-size: 13px; color: var(--muted); }
+  .info { font-size: 13px; color: var(--muted); min-height: 20px; margin-top: 10px; }
+  .legend b { color: var(--stress); }
+  footer { font-size: 12px; color: var(--muted); margin-top: 30px; line-height: 1.6; }
+
+  @media (max-width: 720px) {
+    body { display: block; height: auto; }
+    .layout { grid-template-columns: 1fr; }
+    .layout > aside, .layout > main { overflow: visible; }
+    aside { border-right: 0; border-bottom: 1px solid var(--line); }
+    .langs { flex-direction: row; flex-wrap: wrap; }
+    .langs li { flex: 1 1 45%; }
+    main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<header class="banner">
+  <h1>한글로</h1>
+  <p class="sub">외국어 발음을 한글로</p>
+</header>
+<div class="layout">
+  <aside>
+    <h2 id="pickLabel">언어 선택</h2>
+    <ul id="langs" class="langs"></ul>
+    <div class="aud" role="group" aria-label="사용자">
+      <button type="button" data-aud="foreign" aria-pressed="true" title="외국에 사는 외국어 사용자 · For foreign-language speakers">FOR</button>
+      <button type="button" data-aud="ko" aria-pressed="false" title="한국어 사용자 · For Korean speakers">KOR</button>
+    </div>
+    <p class="side-note" id="sideNote"></p>
+  </aside>
+
+  <main>
+    <h2 id="title">영어</h2>
+    <p class="desc" id="desc"></p>
+
+    <div class="bar">
+      <button id="mic" class="primary" type="button">🎤 듣기 시작</button>
+      <div class="seg" role="group" aria-label="표기 방식">
+        <button type="button" data-mode="natural" aria-pressed="true">자연 발음</button>
+        <button type="button" data-mode="standard" aria-pressed="false">표준 표기</button>
+      </div>
+      <span id="status" class="status"></span>
+    </div>
+
+    <textarea id="input"></textarea>
+
+    <div class="card live">
+      <div class="label"><span id="liveLabel">실시간 결과</span> · <span class="legend"><b id="lgS"></b><span id="lgS2"></span><span id="lgG"></span></span></div>
+      <div id="trans" class="trans" hidden></div>
+      <div class="pron-box">
+        <div class="pron-title" id="pronTitle">한글 발음</div>
+        <div id="live" class="line"></div>
+      </div>
+      <div id="info" class="info"></div>
+    </div>
+
+    <div class="bar"><span class="label" style="margin:0" id="histLabel">지난 문장</span>
+      <button id="clear" type="button"></button></div>
+    <div id="history" class="history"></div>
+
+    <footer><span id="f1"></span><br><span id="f2"></span></footer>
+  </main>
+</div>
+
+<script src="dict.js"></script>
+<script src="hangul-rules.js"></script>
+<script src="lang/core.js"></script>
+<script src="lang/es.js"></script>
+<script src="lang/fr.js"></script>
+<script src="lang/de.js"></script>
+<script src="lang/vi.js"></script>
+<script src="vendor/pinyin-pro.js"></script>
+<script src="lang/zh.js"></script>
+<script src="lang/ja.js"></script>
+<script src="i18n.js"></script>
+<script>
+(function () {
+  'use strict';
+  var R = window.HangulRules, DICT = window.CMU_DICT, REF = window.NIKL_REF, LANG = window.HangulroCore.langs;
+
+  // ── 언어 목록 ──  mt = 번역 서비스(MyMemory) 언어 코드, modes = 표기 방식 두 가지가 있는 언어
+  var LANGS = [
+    { code: 'en', name: '영어', native: 'English', speech: 'en-US', modes: true,
+      desc: '영어를 말하거나 입력하면 발음을 한글로 적어 줍니다. 빨간 글자는 강세입니다.' },
+    { code: 'es', name: '스페인어', native: 'Español', speech: 'es-ES',
+      desc: '스페인어를 말하거나 입력하면 발음을 한글로 적어 줍니다. 빨간 글자는 강세입니다.' },
+    { code: 'fr', name: '프랑스어', native: 'Français', speech: 'fr-FR',
+      desc: '프랑스어를 말하거나 입력하면 발음을 한글로 적어 줍니다. 읽지 않는 끝 글자는 빼고 적습니다.' },
+    { code: 'zh', name: '중국어', native: '中文', speech: 'zh-CN', mt: 'zh-CN',
+      desc: '중국어(한자)를 말하거나 입력하면 병음을 거쳐 발음을 한글로 적어 줍니다. 단어를 누르면 성조가 붙은 병음이 보입니다.' },
+    { code: 'de', name: '독일어', native: 'Deutsch', speech: 'de-DE',
+      desc: '독일어를 말하거나 입력하면 발음을 한글로 적어 줍니다. 빨간 글자는 강세입니다.' },
+    { code: 'ja', name: '일본어', native: '日本語', speech: 'ja-JP', modes: true,
+      desc: '일본어(한자·가나)를 말하거나 입력하면 읽는 법을 찾아 발음을 한글로 적어 줍니다. 처음 고를 때 사전(약 24MB)을 불러옵니다.' },
+    { code: 'vi', name: '베트남어', native: 'Tiếng Việt', speech: 'vi-VN',
+      desc: '베트남어를 말하거나 입력하면 발음을 한글로 적어 줍니다. 성조는 한글로 적지 않습니다.' }
+  ];
+  var lang = LANGS[0];
+  var langsEl = document.getElementById('langs'), statusEl = document.getElementById('status');
+  LANGS.forEach(function (L) {
+    var li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.dataset.code = L.code;
+    b.textContent = L.native; b.lang = L.speech;
+    b.addEventListener('click', function () { selectLang(L); });
+    li.appendChild(b); langsEl.appendChild(li);
+  });
+  // ── 화면 글자: 한국인용 = 한국어, 외국인용 = 선택한 언어 ──
+  var I18N = window.HANGULRO_I18N;
+  var KO = {
+    sub: '외국어 발음을 한글로', pick: '언어 선택',
+    side: '한국어로 말하거나 입력하면 선택한 언어로 번역하고, 그 발음을 한글로 적어 줍니다.',
+    micStart: '🎤 듣기 시작', micStop: '■ 멈추기',
+    natural: '자연 발음', standard: '표준 표기',
+    naturalTip: '실제 발음에 가깝게 (water → 워러)', standardTip: '외래어 표기법·국립국어원 용례에 가깝게 (water → 워터)',
+    live: '실시간 결과', transLive: '번역 + 발음',
+    legendStress: '빨간 글자', legendStress2: ' = 강세(세게 읽기)', legendGuess: ' · 흐린 점선 = 사전에 없어 철자로 추정',
+    pron: '한글 발음',
+    info: '단어를 누르면 원어 발음을 들려주고, 발음기호·병음·읽기 같은 자세한 정보를 보여 줍니다.',
+    history: '지난 문장', clear: '지우기',
+    footer1: '표기 규칙: 국립국어원 「외래어 표기법」 언어별 표기 세칙 + 국립국어원 외래어 표기 용례로 다듬음 · 영어 발음: CMU Pronouncing Dictionary · 중국어 병음: pinyin-pro · 일본어 읽기: kuromoji',
+    footer2: '음성 인식: 브라우저 내장 Web Speech API (Chrome, Edge 권장) · 번역: 브라우저 내장 번역기(Chrome), 없으면 MyMemory 무료 번역 API (입력한 한국어 문장이 번역 서버로 전송됩니다)',
+    listen: '🔊 듣기', ko: '한국어', viaBuiltin: '브라우저 내장 번역', viaMM: 'MyMemory 번역',
+    translating: '번역 중…', transFail: '번역하지 못했습니다: ', transFailTail: ' (인터넷 연결을 확인해 주세요)',
+    noRec: '이 브라우저는 음성 인식을 지원하지 않습니다. Chrome이나 Edge에서 열어 주세요. (입력창은 사용 가능)',
+    micDenied: '마이크 권한이 필요합니다. 주소창의 마이크 아이콘에서 허용해 주세요.',
+    noSpeech: '말소리가 들리지 않습니다.', recErr: '음성 인식 오류: ', listening: '듣는 중… 한국어로 말해 보세요.',
+    jaLoading: '일본어 사전을 불러오는 중… (처음 한 번, 몇 초 걸립니다)', jaFail: '일본어 사전을 불러오지 못했습니다: ', jaFailTail: ' (가나만 바꿉니다)',
+    cmu: '발음기호(CMU): ', guessed: ' (철자로 추정)', nikl: '   ·   국립국어원 표기: ', pinyin: '병음', reading: '읽기'
+  };
+  var EN_EXTRA = { cmu: 'Pronunciation (CMU): ', guessed: ' (guessed from spelling)', nikl: '   ·   Korean standard spelling: ', pinyin: 'Pinyin', reading: 'Reading' };
+  var LOCAL_EXTRA = { zh: { pinyin: '拼音', reading: '读音' }, ja: { pinyin: 'ピンイン', reading: '読み' }, es: { reading: 'Lectura' }, fr: { reading: 'Lecture' }, de: { reading: 'Lesung' }, vi: { pinyin: 'Bính âm', reading: 'Cách đọc' } };
+  var audience = localStorage.getItem('hangulro-aud') === 'ko' ? 'ko' : 'foreign';   // 기본 = 외국인용
+  function T(k) {
+    if (audience === 'ko') return KO[k] !== undefined ? KO[k] : '';
+    var t = I18N[lang.code] || {}, x = LOCAL_EXTRA[lang.code] || {};
+    if (t[k] !== undefined) return t[k];
+    if (x[k] !== undefined) return x[k];
+    if (I18N.en[k] !== undefined) return I18N.en[k];
+    return EN_EXTRA[k] !== undefined ? EN_EXTRA[k] : '';
+  }
+  var KO_EXAMPLE = '안녕하세요, 만나서 반갑습니다.';
+  function setText(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
+  function applyUI() {
+    var ko = audience === 'ko';
+    document.documentElement.lang = ko ? 'ko' : lang.code;
+    document.title = '한글로 — ' + T('sub');
+    setText('pickLabel', T('pick'));
+    setText('sideNote', ko ? T('side') : '');   // 외국인용은 한국어 입력 안내가 필요 없음
+    document.querySelector('.banner .sub').textContent = T('sub');
+    document.getElementById('title').textContent = ko ? lang.name + ' · ' + lang.native : lang.native;
+    document.getElementById('desc').textContent = ko
+      ? '한국어로 말하거나 입력하면 ' + lang.name + '로 번역하고, 그 발음을 한글로 적어 줍니다.' + (lang.code === 'ja' ? ' 처음 고를 때 일본어 사전(약 24MB)을 불러옵니다.' : '')
+      : T('desc');
+    input.placeholder = ko
+      ? '한국어를 입력하면 ' + lang.name + '로 번역하고 발음을 한글로 보여 줍니다.\n예) 이 근처에 맛집 있어요?'
+      : T('placeholder').split('\n')[0] + '\n' + EXAMPLES[lang.code];
+    micBtn.textContent = listening ? T('micStop') : T('micStart');
+    segBtns.forEach(function (b) { b.textContent = T(b.dataset.mode); b.title = T(b.dataset.mode + 'Tip'); });
+    setText('lgS', T('legendStress')); setText('lgS2', T('legendStress2')); setText('lgG', T('legendGuess'));
+    setText('pronTitle', T('pron')); setText('info', T('info'));
+    setText('histLabel', T('history')); setText('clear', T('clear'));
+    setText('f1', T('footer1')); setText('f2', T('footer2'));
+    audBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.aud === audience)); });
+  }
+  function exampleFor() { return audience === 'ko' ? KO_EXAMPLE : EXAMPLES[lang.code]; }
+
+  var EXAMPLES = {
+    en: "Hi! How's it going? I'd like a cup of water, please.",
+    es: '¡Hola! ¿Dónde está el baño, por favor?',
+    fr: "Bonjour, je voudrais un café, s'il vous plaît.",
+    zh: '你好！请问，洗手间在哪里？',
+    de: 'Guten Tag! Wo ist der Bahnhof, bitte?',
+    ja: 'こんにちは。駅はどこですか？',
+    vi: 'Xin chào! Cảm ơn bạn rất nhiều.'
+  };
+  function selectLang(L, keepText) {
+    var changed = lang !== L;
+    lang = L;
+    langsEl.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.code === L.code)); });
+    document.querySelector('.seg').hidden = !L.modes;
+    if (typeof applyUI === 'function' && micBtn) applyUI();
+    if (changed && !keepText) {
+      if (typeof history !== 'undefined') { history = []; rerenderHistory(); }
+      lastText = exampleFor(); input.value = lastText;
+    }
+    if (L.code === 'ja' && !LANG.ja.isLoaded()) {
+      statusEl.textContent = T('jaLoading');
+      LANG.ja.load('vendor/').then(function () { statusEl.textContent = ''; if (lang.code === 'ja') refresh(); })
+        .catch(function (e) { statusEl.textContent = T('jaFail') + e.message + T('jaFailTail'); });
+    }
+    if (typeof refresh === 'function') refresh();
+  }
+
+  var mode = localStorage.getItem('hangulro-mode') || 'natural';
+  var cache = {};
+
+  // ── 영어: CMU 발음사전 + 규칙 ──
+  function englishWord(raw) {
+    var w = raw.toLowerCase().replace(/[’‘]/g, "'").replace(/^'+|'+$/g, '');
+    var key = mode + '|' + w;
+    if (cache[key]) return cache[key];
+    var pron = DICT[w], guess = false;
+    if (!pron && /'s$/.test(w) && DICT[w.slice(0, -2)]) pron = DICT[w.slice(0, -2)] + ' Z';
+    if (!pron) { pron = R.guessPron(w); guess = true; }
+    var res = pron ? R.toHangul(pron, w, mode) : { text: raw, syllables: [{ text: raw, stress: false }], vowels: 1 };
+    var info = T('cmu') + (pron || '-') + (guess ? T('guessed') : '') + (REF[w] ? T('nikl') + REF[w] : '');
+    var syl = res.syllables.map(function (s) { return { text: s.text, stress: s.stress && res.vowels > 1 }; });  // 한 음절 단어는 강세 표시 생략
+    return (cache[key] = { orig: raw, syllables: syl, guess: guess, info: info });
+  }
+  function englishTokens(text) {
+    var re = /[A-Za-z][A-Za-z'’]*|\d+|[^\sA-Za-z\d]+/g, m, out = [];
+    while ((m = re.exec(text))) out.push(/^[A-Za-z]/.test(m[0]) ? englishWord(m[0]) : { orig: m[0], punct: true });
+    return out;
+  }
+  function tokensFor(text) {
+    if (lang.code === 'en') return englishTokens(text);
+    var toks = LANG[lang.code].convert(text, mode);
+    return toks.map(function (t) {
+      if (t.punct || !t.syllables) return t;
+      var many = t.syllables.length > 1;
+      return { orig: t.orig, guess: t.guess, info: t.info, syllables: t.syllables.map(function (s) { return { text: s.text, stress: s.stress && many }; }) };
+    });
+  }
+
+  function renderLine(el, text) {
+    el.textContent = '';
+    tokensFor(text).forEach(function (c) {
+      if (c.punct) { var p = document.createElement('span'); p.className = 'p'; p.textContent = c.orig; el.appendChild(p); return; }
+      var box = document.createElement('span');
+      box.className = 'w' + (c.guess ? ' guess' : '');
+      var ko = document.createElement('span'); ko.className = 'ko';
+      c.syllables.forEach(function (s) {
+        var node = s.stress ? document.createElement('b') : document.createElement('span');
+        node.textContent = s.text; ko.appendChild(node);
+      });
+      var en = document.createElement('span'); en.className = 'en'; en.textContent = c.orig;
+      box.appendChild(ko); box.appendChild(en);
+      box.addEventListener('click', showInfo.bind(null, c));
+      el.appendChild(box);
+    });
+  }
+
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text); u.lang = lang.speech; u.rate = 0.85;
+    speechSynthesis.speak(u);
+  }
+
+  var info = document.getElementById('info');
+  function showInfo(c) {
+    var ko = c.syllables.map(function (x) { return x.text; }).join('');
+    info.textContent = c.orig + '  →  ' + ko + (c.info ? '   ·   ' + c.info.replace(/^병음:/, T('pinyin') + ':').replace(/^읽기:/, T('reading') + ':') : '');
+    speak(c.orig);
+  }
+
+  // ── 번역 (한국어 → 선택한 언어) ──
+  var HANGUL = /[가-힣ㄱ-ㅎㅏ-ㅣ]/;
+  var translators = {}, tcache = {};
+  function translate(text, from, to, mtTo) {
+    var key = from + '>' + to + '|' + text;
+    if (tcache[key]) return Promise.resolve(tcache[key]);
+    return builtinTranslate(text, from, to).catch(function () { return myMemory(text, from, mtTo || to); })
+      .then(function (r) { tcache[key] = r; return r; });
+  }
+  // 1) Chrome 내장 번역기 (기기 안에서 번역, 인터넷 전송 없음)
+  function builtinTranslate(text, from, to) {
+    if (!('Translator' in self)) return Promise.reject(new Error('no builtin'));
+    var k = from + '>' + to;
+    var p = translators[k] || (translators[k] = self.Translator.availability({ sourceLanguage: from, targetLanguage: to })
+      .then(function (a) {
+        if (a === 'unavailable') throw new Error('unavailable');
+        return self.Translator.create({ sourceLanguage: from, targetLanguage: to });
+      }));
+    p.catch(function () { delete translators[k]; });
+    return p.then(function (t) { return t.translate(text); }).then(function (out) { return { text: out, via: T('viaBuiltin') }; });
+  }
+  // 2) MyMemory 무료 번역 API (키 필요 없음, 하루 사용량 제한 있음)
+  function myMemory(text, from, to) {
+    var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text.slice(0, 450)) +
+      '&langpair=' + encodeURIComponent(from + '|' + to);
+    return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+      var out = j && j.responseData && j.responseData.translatedText;
+      if (!out || j.responseStatus >= 400) throw new Error((j && j.responseDetails) || '번역 실패');
+      return { text: decodeEntities(out), via: T('viaMM') };
+    });
+  }
+  function decodeEntities(s) { var t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
+
+  // ── 결과 그리기: 외국어 문장이면 바로, 한국어면 번역 후 ──
+  var transEl = document.getElementById('trans'), live = document.getElementById('live'), liveLabel = document.getElementById('liveLabel');
+  function renderTrans(el, ko, out, via) {
+    el.textContent = '';
+    var src = document.createElement('span'); src.className = 'src'; src.textContent = T('ko') + ': ' + ko + (via ? '  (' + via + ')' : '');
+    var t = document.createElement('span'); t.textContent = out;
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = T('listen');
+    b.addEventListener('click', function () { speak(out); });
+    el.appendChild(src); el.appendChild(t); el.appendChild(b);
+  }
+  var seq = 0, timer = null, current = { src: '', out: '', via: '' };
+  function show(text, immediate) {
+    var my = ++seq;
+    clearTimeout(timer);
+    if (!HANGUL.test(text)) {
+      current = { src: '', out: text, via: '' };
+      transEl.hidden = true; liveLabel.textContent = T('live');
+      renderLine(live, text);
+      return Promise.resolve(current);
+    }
+    transEl.hidden = false; liveLabel.textContent = (audience === 'ko' ? lang.name + ' ' : '') + T('transLive');
+    return new Promise(function (resolve) {
+      timer = setTimeout(function () {
+        transEl.textContent = T('translating');
+        translate(text.trim(), 'ko', lang.code, lang.mt || lang.code).then(function (r) {
+          if (my !== seq) return;
+          current = { src: text.trim(), out: r.text, via: r.via };
+          renderTrans(transEl, current.src, r.text, r.via);
+          renderLine(live, r.text);
+          resolve(current);
+        }).catch(function (e) {
+          if (my !== seq) return;
+          transEl.textContent = T('transFail') + e.message + T('transFailTail');
+          live.textContent = '';
+        });
+      }, immediate ? 0 : 600);
+    });
+  }
+
+  var input = document.getElementById('input');
+  var lastText = '';
+  function refresh() { show(lastText, true); }
+  input.addEventListener('input', function () { lastText = input.value; show(lastText); });
+
+  // ── 표기 방식 ──
+  var segBtns = document.querySelectorAll('.seg button');
+  function setMode(m) {
+    mode = m; localStorage.setItem('hangulro-mode', m);
+    segBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === m)); });
+    refresh(); rerenderHistory();
+  }
+  segBtns.forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
+
+  // ── 지난 문장 ──
+  var historyEl = document.getElementById('history'), history = [];
+  function addHistory(item) {
+    if (!item || !item.out || !item.out.trim()) return;
+    history.unshift(item); if (history.length > 50) history.pop();
+    rerenderHistory();
+  }
+  function rerenderHistory() {
+    historyEl.textContent = '';
+    history.forEach(function (h) {
+      var card = document.createElement('div'); card.className = 'card';
+      if (h.src) { var t = document.createElement('div'); t.className = 'trans'; renderTrans(t, h.src, h.out, ''); card.appendChild(t); }
+      var line = document.createElement('div'); line.className = 'line';
+      renderLine(line, h.out); card.appendChild(line); historyEl.appendChild(card);
+    });
+  }
+  document.getElementById('clear').addEventListener('click', function () { history = []; rerenderHistory(); });
+
+  // ── 음성 인식 (실시간) ──
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var micBtn = document.getElementById('mic'), audBtns = document.querySelectorAll('.aud button'), setRecLang = function () {};
+  var rec = null, listening = false;
+  if (!SR) {
+    micBtn.disabled = true;
+    statusEl.textContent = T('noRec');
+  } else {
+    rec = new SR();
+    rec.continuous = true; rec.interimResults = true;
+    rec.onresult = function (e) {
+      var interim = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        var t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) show(t, true).then(addHistory);
+        else interim += t;
+      }
+      if (interim) { lastText = interim; show(interim); }
+    };
+    rec.onerror = function (e) {
+      statusEl.textContent = e.error === 'not-allowed' ? T('micDenied') : e.error === 'no-speech' ? T('noSpeech') : T('recErr') + e.error;
+    };
+    rec.onend = function () { if (listening) { try { rec.start(); } catch (_) {} } };   // 끊기면 다시 듣기
+    setRecLang = function () { rec.lang = audience === 'ko' ? 'ko-KR' : lang.speech; };
+    micBtn.addEventListener('click', function () {
+      listening = !listening;
+      if (listening) { setRecLang(); try { rec.start(); } catch (_) {} statusEl.textContent = T('listening'); }
+      else { rec.stop(); statusEl.textContent = ''; }
+      micBtn.classList.toggle('on', listening);
+      micBtn.textContent = listening ? T('micStop') : T('micStart');
+    });
+  }
+
+  // 주소 끝에 #ja 처럼 언어 코드를 붙이면 그 언어로 시작
+  var start = LANGS.filter(function (L) { return '#' + L.code === location.hash; })[0] || LANGS[0];
+  lang = start;
+  audBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (audience === b.dataset.aud) return;
+      audience = b.dataset.aud; localStorage.setItem('hangulro-aud', audience);
+      history = []; rerenderHistory();
+      lastText = exampleFor(); input.value = lastText;
+      if (listening && rec) { setRecLang(); rec.stop(); }   // onend 에서 새 언어로 다시 듣기
+      applyUI(); refresh();
+    });
+  });
+  lastText = exampleFor(); input.value = lastText;
+  selectLang(start, true);
+  setMode(mode);
+})();
+</script>
+</body>
+</html>
