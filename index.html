@@ -34,12 +34,14 @@
   aside { background: var(--side); border-right: 1px solid var(--line); padding: 20px 14px; display: flex; flex-direction: column; }
   .aud { margin: 16px 0 0; display: flex; gap: 6px; }
   .aud button { flex: 1; padding: 5px 4px; font-size: 13px; font-weight: 600; border-radius: 8px; }
-  .aud button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .aud button[aria-pressed="true"], .aud button[aria-pressed="true"]:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
   aside h2 { font-size: 12px; color: var(--muted); font-weight: 600; margin: 0 6px 8px; }
   .langs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
   .langs button { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center;
     border: 1px solid transparent; background: transparent; padding: 10px 12px; border-radius: 10px; }
-  .langs button:hover:not(:disabled) { background: var(--card); }
+  /* 휴대폰에서는 누른 뒤 hover 가 남아 흰 배경이 되므로, 마우스가 있는 기기에서만 hover 적용 */
+  @media (hover: hover) { .langs button:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--card); } }
+  .langs button, .aud button { color: var(--ink); -webkit-tap-highlight-color: transparent; -webkit-appearance: none; appearance: none; }
   .langs button[aria-pressed="true"] { background: var(--card); border-color: var(--line); font-weight: 700; }
   .langs button:disabled { color: var(--muted); cursor: default; }
   .langs .tag { font-size: 11px; color: var(--muted); font-weight: 400; }
@@ -67,7 +69,7 @@
   .trans button { padding: 4px 10px; font-size: 14px; }
   .line { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: flex-end; }
   .w { display: inline-flex; flex-direction: column; align-items: center; cursor: pointer; padding: 2px; border-radius: 6px; }
-  .w:hover { background: rgba(127,127,127,.12); }
+  @media (hover: hover) { .w:hover { background: rgba(127,127,127,.12); } }
   .w .ko { font-size: 26px; line-height: 1.25; letter-spacing: .5px; }
   .w .en { font-size: 13px; color: var(--muted); }
   .w .ko b { color: var(--stress); font-weight: 800; }
