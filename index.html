@@ -459,10 +459,10 @@
       var interim = '';
       for (var i = e.resultIndex; i < e.results.length; i++) {
         var t = e.results[i][0].transcript;
-        if (e.results[i].isFinal) show(t, true).then(addHistory);
+        if (e.results[i].isFinal) { input.value = lastText = t.trim(); show(t, true).then(addHistory); }
         else interim += t;
       }
-      if (interim) { lastText = interim; show(interim); }
+      if (interim) { input.value = lastText = interim; show(interim); }   // 말하는 동안에도 입력창에 바로 보이게
     };
     rec.onerror = function (e) {
       statusEl.textContent = e.error === 'not-allowed' ? T('micDenied') : e.error === 'no-speech' ? T('noSpeech') : T('recErr') + e.error;
